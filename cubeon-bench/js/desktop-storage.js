@@ -4,14 +4,9 @@
   if (!api || !api.core || !api.core.invoke) return;
 
   var invoke = api.core.invoke;
-  
+
   async function getDirectory() {
-    var directory = await invoke('get_projects_directory');
-    while (!directory) {
-      await new Promise(function (resolve) { setTimeout(resolve, 150); });
-      directory = await invoke('get_projects_directory');
-    }
-    return directory;
+    return invoke('get_projects_directory');
   }
 
   async function saveAssetBundle(id, bytes) {
@@ -49,12 +44,26 @@
   };
   window.CubeonDesktopStorage = desktop;
 
+  function errorText(error) {
+    return error && error.message ? error.message : String(error || 'The project folder could not be changed.');
+  }
+
+  function confirmDialog(message, existing) {
+    if (window.AppDialog && window.AppDialog.open) {
+      return window.AppDialog.open({
+        title: existing ? 'Open existing workspace?' : 'Use this project folder?',
+        html: '<p>' + message + '</p>',
+        accept: existing ? 'Open workspace' : 'Copy workspace here'
+      });
+    }
+    return Promise.resolve(window.confirm(message));
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var legal = document.querySelector('.shell .legal');
     if (legal) legal.textContent = 'Projects and imported packs stay in your chosen folder. Export a ZIP to back up or share your pack.';
     var folderRow = document.getElementById('desktopProjectFolder');
-    if (!folderRow) return;
-    folderRow.hidden = false;
+    if (folderRow) folderRow.hidden = false;
 
     var offlineTab = document.querySelector('[data-settings="offline"]');
     var offlinePage = document.querySelector('[data-settings-page="offline"]');
@@ -70,13 +79,61 @@
 
     var pathLabel = document.getElementById('desktopProjectFolderPath');
     var choose = document.getElementById('chooseDesktopProjectFolder');
+    var setup = document.getElementById('desktopFolderSetup');
+    var setupButton = document.getElementById('desktopChooseFolder');
+    var setupStatus = document.getElementById('desktopFolderStatus');
+    var welcomeActions = document.getElementById('welcomeActions');
+    var welcomeIntro = document.querySelectorAll('.shell .form > h1, .shell .form > .sub, .shell .form > #status');
+
+    function showFolderSetup() {
+      welcomeIntro.forEach(function (element) { element.hidden = true; });
+      if (welcomeActions) welcomeActions.hidden = true;
+      if (setup) setup.hidden = false;
+      if (pathLabel) pathLabel.textContent = 'No folder selected yet.';
+    }
+
     getDirectory().then(function (path) {
+      if (!path) {
+        showFolderSetup();
+        return;
+      }
       if (pathLabel) pathLabel.textContent = path;
     }).catch(function (error) {
-      if (pathLabel) pathLabel.textContent = error.message;
+      if (setup) {
+        showFolderSetup();
+        if (setupStatus) {
+          setupStatus.textContent = errorText(error);
+          setupStatus.classList.add('error');
+        }
+      } else if (pathLabel) {
+        pathLabel.textContent = errorText(error);
+      }
+    });
+
+    if (setupButton) setupButton.addEventListener('click', async function () {
+      if (setupButton.disabled) return;
+      setupButton.disabled = true;
+      setupStatus.classList.remove('error');
+      setupStatus.textContent = 'Opening folder picker…';
+      try {
+        var selected = await invoke('pick_projects_directory');
+        if (!selected) {
+          setupStatus.textContent = '';
+          return;
+        }
+        setupStatus.textContent = 'Preparing your project folder…';
+        await invoke('set_projects_directory', {path: selected});
+        window.location.reload();
+      } catch (error) {
+        setupStatus.textContent = errorText(error);
+        setupStatus.classList.add('error');
+      } finally {
+        setupButton.disabled = false;
+      }
     });
 
     if (choose) choose.addEventListener('click', async function () {
+      if (choose.disabled) return;
       choose.disabled = true;
       try {
         if (window.LocalStore && !await window.LocalStore.flush()) {
@@ -90,14 +147,14 @@
         var message = existing
           ? 'This folder already has a Cubeon Bench workspace. Open it? Your current projects will stay in their current folder.'
           : 'Move a copy of your current workspace into this folder? The original stays in its current folder as a backup.';
-        if (!window.confirm(message)) return;
+        if (!await confirmDialog(message, existing)) return;
 
         var newPath = await invoke('set_projects_directory', {path: selected});
         if (pathLabel) pathLabel.textContent = newPath;
         window.location.reload();
       } catch (error) {
-        if (window.CB && window.CB.toast) window.CB.toast(error.message || 'The project folder could not be changed.');
-        else window.alert(error.message || 'The project folder could not be changed.');
+        if (window.CB && window.CB.toast) window.CB.toast(errorText(error));
+        else if (window.alert) window.alert(errorText(error));
       } finally {
         choose.disabled = false;
       }

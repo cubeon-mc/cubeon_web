@@ -7,10 +7,14 @@ Cubeon Launcher sources and delivery routes were not changed.
 ## Delivered
 
 - Linux AppImage and Debian package; Windows NSIS setup, version 0.1.0.
+- Branded NSIS sidebar/header artwork, installer icon and Cubeon Bench welcome
+  and finish copy.
 - Shared editor staged into Bench's own `dist` folder; opens the workspace.
 - Platform icons derived from Bench's existing supplied artwork.
-- Documents-based first-launch folder picker, remembered project folder,
-  folder selection timing fix, and native Save dialogs for exports/backups.
+- On first launch the app opens to the Cubeon Bench welcome screen with a
+  Choose folder button instead of immediately showing a native folder picker.
+  Documents-based folder picker, remembered project folder, in-app folder
+  confirmation, native Save dialogs for exports/backups.
 - Bundled desktop offline mode without browser PWA installation or analytics.
 - `/cubeon-bench/downloads`, with Windows/Linux choices, setup instructions,
   browser-workspace migration, direct release download links, and metadata.

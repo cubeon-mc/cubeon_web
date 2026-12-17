@@ -3,7 +3,7 @@ use std::{
     fs,
     io::Write,
     path::{Path, PathBuf},
-    sync::{mpsc, Arc, Mutex},
+    sync::{Arc, Mutex},
 };
 
 use serde_json::Value;
@@ -100,7 +100,7 @@ impl ProjectStore {
         let selected = fs::canonicalize(selected).map_err(|error| error.to_string())?;
         let current = self.directory()?;
         if current.as_deref() == Some(selected.as_path()) {
-            return Ok(selected.to_string_lossy().into_owned());
+            return Ok(display_path(&selected));
         }
 
         let destination_data = Self::data_directory(&selected);
@@ -126,7 +126,7 @@ impl ProjectStore {
             .lock()
             .map_err(|_| "The project folder setting is unavailable.".to_owned())? =
             Some(selected.clone());
-        Ok(selected.to_string_lossy().into_owned())
+        Ok(display_path(&selected))
     }
 
     fn persist_directory(&self, directory: &Path) -> Result<(), String> {
@@ -193,8 +193,19 @@ impl ProjectStore {
     fn data_directory_for_current(&self) -> Result<PathBuf, String> {
         self.directory()?
             .map(|root| Self::data_directory(&root))
-            .ok_or_else(|| "Choose a project folder before opening Cubeon Bench.".to_owned())
+            .ok_or_else(|| "Choose a project folder before saving Cubeon Bench projects.".to_owned())
     }
+}
+
+fn display_path(path: &Path) -> String {
+    let text = path.to_string_lossy();
+    if let Some(rest) = text.strip_prefix("\\\\?\\UNC\\") {
+        return format!("\\\\{rest}");
+    }
+    if let Some(rest) = text.strip_prefix("\\\\?\\") {
+        return rest.to_owned();
+    }
+    text.into_owned()
 }
 
 fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), String> {
@@ -267,39 +278,32 @@ fn show_main_window(app: &AppHandle) {
     }
 }
 
-fn choose_startup_directory(app: &AppHandle) {
-    let initial = starting_directory(app);
-    let window = app.get_webview_window("main");
-    let app_handle = app.clone();
-    app.dialog()
-        .file()
-        .set_title("Choose a folder for Cubeon Bench projects")
-        .set_directory(initial)
-        .pick_folder(move |selected| {
-            let Some(path) = selected.and_then(|path| path.into_path().ok()) else {
-                app_handle.exit(0);
-                return;
-            };
-            let store = app_handle.state::<ProjectStore>();
-            if let Err(error) = store.set_directory(path) {
-                eprintln!("Could not set the Cubeon Bench project folder: {error}");
-                app_handle.exit(1);
-                return;
-            }
-            if let Some(window) = window {
-                if let Err(error) = window.show() {
-                    eprintln!("Could not show Cubeon Bench: {error}");
-                    app_handle.exit(1);
-                }
-            }
-        });
+// Wine's cross-process WebView2 cursor handling (Wine bug 58922) drops the
+// cursor when WebView2 calls SetCursor from its browser process. Setting the
+// arrow cursor from the host thread first gives Wine a valid cursor to keep.
+#[cfg(windows)]
+fn prepare_wine_cursor() {
+    use std::{ffi::c_void, ptr};
+    #[link(name = "user32")]
+    extern "system" {
+        fn LoadCursorW(hinstance: *mut c_void, name: *const u16) -> *mut c_void;
+        fn SetCursor(hcursor: *mut c_void) -> *mut c_void;
+    }
+    const IDC_ARROW: usize = 32512;
+    let arrow = unsafe { LoadCursorW(ptr::null_mut(), IDC_ARROW as *const u16) };
+    if !arrow.is_null() {
+        unsafe {
+            SetCursor(arrow);
+        }
+    }
 }
+
+#[cfg(not(windows))]
+fn prepare_wine_cursor() {}
 
 #[tauri::command]
 fn get_projects_directory(store: State<'_, ProjectStore>) -> Result<Option<String>, String> {
-    Ok(store
-        .directory()?
-        .map(|directory| directory.to_string_lossy().into_owned()))
+    Ok(store.directory()?.map(|directory| display_path(&directory)))
 }
 
 #[tauri::command]
@@ -322,33 +326,29 @@ async fn pick_projects_directory(
     app: AppHandle,
     store: State<'_, ProjectStore>,
 ) -> Result<Option<String>, String> {
-    let initial = store
-        .directory()?
-        .unwrap_or_else(|| starting_directory(&app));
+    let initial = store.directory()?.unwrap_or_else(|| starting_directory(&app));
     let store = store.inner().clone();
-    let (sender, receiver) = mpsc::channel();
-    let mut dialog = app
-        .dialog()
-        .file()
-        .set_title("Choose a folder for Cubeon Bench projects")
-        .set_directory(initial);
-    if let Some(window) = app.get_webview_window("main") {
-        dialog = dialog.set_parent(&window);
-    }
-    dialog.pick_folder(move |selected| {
-        let _ = sender.send(selected);
-    });
-
-    let selected = tauri::async_runtime::spawn_blocking(move || receiver.recv())
-        .await
-        .map_err(|error| error.to_string())?
-        .map_err(|error| error.to_string())?;
-    let Some(selected) = selected else {
-        return Ok(None);
-    };
-    let selected = selected.into_path().map_err(|error| error.to_string())?;
-    let selected = store.stage_directory(selected)?;
-    Ok(Some(selected.to_string_lossy().into_owned()))
+    tauri::async_runtime::spawn_blocking(move || {
+        let dialog = app
+            .dialog()
+            .file()
+            .set_title("Choose a folder for Cubeon Bench projects")
+            .set_directory(initial);
+        #[cfg(any(windows, target_os = "macos"))]
+        let dialog = if let Some(window) = app.get_webview_window("main") {
+            dialog.set_parent(&window)
+        } else {
+            dialog
+        };
+        let Some(selected) = dialog.blocking_pick_folder() else {
+            return Ok(None);
+        };
+        let selected = selected.into_path().map_err(|error| error.to_string())?;
+        let selected = store.stage_directory(selected)?;
+        Ok(Some(display_path(&selected)))
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
@@ -367,7 +367,10 @@ async fn set_projects_directory(
 
 #[tauri::command]
 async fn load_workspace(store: State<'_, ProjectStore>) -> Result<Option<Value>, String> {
-    let path = store.data_directory_for_current()?.join("workspace.json");
+    let Some(root) = store.directory()? else {
+        return Ok(None);
+    };
+    let path = ProjectStore::data_directory(&root).join("workspace.json");
     tauri::async_runtime::spawn_blocking(move || {
         let bytes = match fs::read(path) {
             Ok(bytes) => bytes,
@@ -508,18 +511,12 @@ pub fn run() {
             let config_directory = app.path().app_config_dir()?;
             fs::create_dir_all(&config_directory)?;
             let store = ProjectStore::new(config_directory.join("projects.json"));
-            let selected = store.directory()?;
-            app.manage(store);
-
-            if let Some(directory) = selected.filter(|directory| directory.is_dir()) {
+            if let Some(directory) = store.directory()? {
                 fs::create_dir_all(ProjectStore::data_directory(&directory))?;
-                show_main_window(app.handle());
-            } else {
-                if let Some(window) = app.get_webview_window("main") {
-                    window.hide()?;
-                }
-                choose_startup_directory(app.handle());
             }
+            app.manage(store);
+            show_main_window(app.handle());
+            prepare_wine_cursor();
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -619,5 +616,25 @@ mod tests {
             assert!(validate_asset_id(id).is_err(), "accepted {id}");
         }
         assert!(validate_asset_id("p123-valid_ID").is_ok());
+    }
+
+    #[test]
+    fn fresh_install_starts_without_a_project_folder() {
+        let root = tempfile::tempdir().unwrap();
+        let store = ProjectStore::new(root.path().join("projects.json"));
+        assert_eq!(store.directory().unwrap(), None);
+    }
+
+    #[test]
+    fn display_path_hides_windows_verbatim_prefix() {
+        assert_eq!(
+            display_path(Path::new(r"\\?\C:\Users\Maker\Projects")),
+            r"C:\Users\Maker\Projects"
+        );
+        assert_eq!(
+            display_path(Path::new(r"\\?\UNC\server\share\Projects")),
+            r"\\server\share\Projects"
+        );
+        assert_eq!(display_path(Path::new("/tmp/projects")), "/tmp/projects");
     }
 }

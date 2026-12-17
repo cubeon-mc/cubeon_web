@@ -36,19 +36,35 @@ vm.runInNewContext(read('js/archive.js'), {
 assert.equal(await browserWindow.BenchArchive.download(blob, 'pack.zip'), true);
 assert.ok(clicked && revoked);
 
-// On first launch, the folder picker can complete after the webview loads.
-let selected = null, queries = 0;
+// Fresh installs open the app without a picker; the folder button drives the
+// first selection. `ready` resolves immediately so the welcome screen renders.
+let queries = 0;
 const storageWindow = {__TAURI__: {core: {invoke: async command => {
   assert.equal(command, 'get_projects_directory');
   queries++;
-  return selected;
+  return null;
 }}}};
 vm.runInNewContext(read('js/desktop-storage.js'), {
   window: storageWindow, document: {addEventListener() {}},
-  setTimeout: fn => { selected = '/chosen/projects'; fn(); },
 });
-assert.equal(await storageWindow.CubeonDesktopStorage.ready, '/chosen/projects');
-assert.equal(queries, 2);
+assert.equal(await storageWindow.CubeonDesktopStorage.ready, null);
+assert.equal(queries, 1);
+const workspaceHtml = read('workspace.html');
+assert.match(workspaceHtml, /id="desktopFolderSetup"[^>]*hidden/);
+assert.match(workspaceHtml, /id="desktopChooseFolder"[\s\S]*?<span>Choose folder<\/span>/);
+assert.match(workspaceHtml, /id="welcomeActions"/);
+const configSource = read('desktop/src-tauri/src/lib.rs');
+assert.ok(!configSource.includes('choose_startup_directory'));
+assert.ok(configSource.includes('blocking_pick_folder'));
+const nsisConfig = JSON.parse(read('desktop/src-tauri/tauri.conf.json')).bundle.windows.nsis;
+assert.equal(nsisConfig.installerIcon, '../icons/icon.ico');
+assert.equal(nsisConfig.headerImage, 'nsis/header.bmp');
+assert.equal(nsisConfig.sidebarImage, 'nsis/sidebar.bmp');
+assert.equal(nsisConfig.installerHooks, 'nsis/installer-hooks.nsh');
+for (const asset of ['header.bmp', 'sidebar.bmp', 'installer-hooks.nsh']) {
+  assert.ok(fs.existsSync(new URL('../desktop/src-tauri/nsis/' + asset, import.meta.url)), asset);
+}
+assert.match(read('desktop/src-tauri/nsis/installer-hooks.nsh'), /NSIS_HOOK_POSTINSTALL[\s\S]*Software\\Wine/);
 
 // Installer links are static direct release URLs so downloads never depend on
 // the rate-limited GitHub API or client-side script execution.

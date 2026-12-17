@@ -5,9 +5,10 @@ with Tauri 2. The packaged editor, textures, fonts, and 3D preview work offline.
 
 ## Project storage and exports
 
-On first launch, choose a project folder. The picker starts in Documents and
-remembers the chosen folder. Projects and imported pack files are saved in a
-`.cubeon-bench` subfolder. Use **Settings → Workspace → Project folder** to change
+On first launch, Cubeon Bench opens to its welcome screen with a **Choose
+folder** button. The picker starts in Documents and remembers the chosen
+folder. Projects and imported pack files are saved in a `.cubeon-bench`
+subfolder inside it. Use **Settings → Workspace → Project folder** to change
 locations. Choosing an empty folder copies the current workspace there; choosing
 a folder with an existing Bench workspace opens it. The old copy stays intact.
 
@@ -35,8 +36,11 @@ removes website analytics and service-worker registration. The desktop window
 opens the packaged `cubeon-bench/workspace.html`. Native drag/drop is disabled
 so the editor's existing HTML file-drop import works.
 
-Installers are written under `desktop/src-tauri/target/release/bundle`. Collect
-stable public filenames and SHA-256 checksums with:
+Installers are written under `desktop/src-tauri/target/release/bundle`. The
+Windows NSIS installer uses the Cubeon Bench sidebar and header artwork in
+`desktop/src-tauri/nsis/` (regenerate with `python tools/make_installer_assets.py`)
+with `installer-hooks.nsh` supplying the welcome and finish text, plus the app
+icon. Collect stable public filenames and SHA-256 checksums with:
 
 ```sh
 python ../tools/collect_desktop.py --platform linux

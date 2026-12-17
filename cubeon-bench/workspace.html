@@ -514,9 +514,22 @@ body.inapp .theme{display:none}
     <div class="form">
       <h1>Cubeon Bench</h1>
       <p class="sub">Edit Minecraft textures, animation frames, and skins. Save projects locally and export resource packs.</p>
-      <div class="actions">
+      <div class="actions" id="welcomeActions">
         <button class="btn guest" id="guest" type="button"><span>Open Bench</span></button>
         <p class="mu" style="font-size:13px;line-height:1.6">No account needed. Autosaved on your device.</p>
+      </div>
+      <div class="desktop-folder-setup" id="desktopFolderSetup" hidden>
+        <p class="kicker">Cubeon Bench desktop</p>
+        <h2>Your projects, in your folder.</h2>
+        <p class="sub">Choose a folder for Cubeon Bench. Projects and imported packs are saved in a <code>.cubeon-bench</code> folder inside it.</p>
+        <div class="actions">
+          <button class="btn guest" id="desktopChooseFolder" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+            <span>Choose folder</span>
+          </button>
+          <p class="mu" style="font-size:13px;line-height:1.6">You can change this later in Settings → Workspace.</p>
+        </div>
+        <p class="status" id="desktopFolderStatus" role="status" aria-live="polite"></p>
       </div>
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </div>
@@ -651,7 +664,7 @@ body.inapp .theme{display:none}
           <div class="fr"><b>Show pixel grid</b><button class="tg" type="button" role="switch" aria-checked="false" data-k="grid" aria-label="Show pixel grid"></button></div>
         </div>
         <div class="card" data-settings-page="workspace" hidden><h4>Workspace</h4>
-          <div class="fr" id="desktopProjectFolder" hidden><div style="min-width:0"><b>Project folder</b><br><small class="mu">Projects are stored in a .cubeon-bench folder here.</small><br><code id="desktopProjectFolderPath" style="overflow-wrap:anywhere"></code></div><button class="gb" type="button" id="chooseDesktopProjectFolder">Choose folder</button></div>
+          <div class="fr" id="desktopProjectFolder" hidden><div style="min-width:0"><b>Project folder</b><br><small class="mu">Projects are stored in a .cubeon-bench folder here.</small><br><code id="desktopProjectFolderPath" style="overflow-wrap:anywhere"></code></div><button class="gb" type="button" id="chooseDesktopProjectFolder">Change folder</button></div>
           <div class="fr"><div><b>Remember this workspace</b><br><small class="mu">Open the workspace automatically next time.</small></div><button class="tg" type="button" role="switch" aria-checked="false" data-k="remember" aria-label="Remember this workspace"></button></div>
           <div class="fr"><div><b>Replay onboarding</b><br><small class="mu">Walk through the setup again.</small></div><button class="gb" type="button" id="replay">Replay</button></div>
           <div class="fr"><div><b>Move all projects to Trash</b><br><small class="mu">Restore them below whenever you need them.</small></div><button class="dg" type="button" id="clr">Move all to Trash</button></div>
