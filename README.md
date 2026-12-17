@@ -4,6 +4,10 @@ The official Cubeon website, backend endpoints and Cubeon Bench in one
 repository. Deployed at [www.ylet.online](https://www.ylet.online/) with
 Vercel from the repository root.
 
+Cubeon Bench is intentionally kept inside this repository so the public website,
+landing pages, downloads page, and desktop packaging all use one source tree.
+There is no separate `cubeon_bench` organization repository.
+
 ## Contents
 
 | Path | Purpose |
