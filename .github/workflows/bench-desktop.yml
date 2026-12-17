@@ -54,6 +54,15 @@ jobs:
         run: |
           node ../tools/test_entry.mjs
           node ../tools/test_desktop.mjs
+      - name: Download fixed WebView2 runtime
+        if: runner.os == 'Windows'
+        run: |
+          WEBVIEW2_URL='https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/23187849-6448-4ddb-a795-f73e2e5381e5/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab'
+          mkdir -p src-tauri/webview2-fixed
+          curl --fail --location --retry 3 "$WEBVIEW2_URL" -o src-tauri/webview2-fixed.cab
+          7z x src-tauri/webview2-fixed.cab -osrc-tauri/webview2-fixed -y
+          test -f src-tauri/webview2-fixed/msedgewebview2.exe
+          rm src-tauri/webview2-fixed.cab
       - name: Build installers
         run: npm run build -- --bundles ${{ matrix.bundles }}
         env:

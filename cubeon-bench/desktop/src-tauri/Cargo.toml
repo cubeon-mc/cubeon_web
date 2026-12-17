@@ -1,6 +1,6 @@
 [package]
 name = "cubeon-bench-desktop"
-version = "0.1.0"
+version = "0.1.1"
 description = "Cubeon Bench desktop app"
 authors = ["Ylet Productions"]
 edition = "2021"
