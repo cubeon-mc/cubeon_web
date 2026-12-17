@@ -11,7 +11,6 @@ use tauri::{ipc::Response, path::BaseDirectory, AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use tempfile::NamedTempFile;
 
-const REQUESTED_START_DIRECTORY: &str = "/home/fuckarch/Ylet_Productions/products";
 const DATA_DIRECTORY: &str = ".cubeon-bench";
 
 #[derive(Clone)]
@@ -253,10 +252,6 @@ fn asset_path(data_directory: &Path, id: &str) -> Result<PathBuf, String> {
 }
 
 fn starting_directory(app: &AppHandle) -> PathBuf {
-    let requested = PathBuf::from(REQUESTED_START_DIRECTORY);
-    if requested.is_dir() {
-        return requested;
-    }
     app.path()
         .resolve("", BaseDirectory::Document)
         .ok()
@@ -482,6 +477,30 @@ async fn clean_asset_bundles(
     .map_err(|error| error.to_string())?
 }
 
+// Export through the OS dialog; webview blob downloads differ across platforms.
+#[tauri::command]
+async fn save_export(app: AppHandle, name: String, bytes: Vec<u8>) -> Result<bool, String> {
+    if name.is_empty() || name.contains(['/', '\\']) {
+        return Err("Choose a valid export filename.".to_owned());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let selected = app
+            .dialog()
+            .file()
+            .set_title("Save Cubeon Bench export")
+            .set_file_name(&name)
+            .blocking_save_file();
+        let Some(selected) = selected else {
+            return Ok(false);
+        };
+        let path = selected.into_path().map_err(|error| error.to_string())?;
+        atomic_write(&path, &bytes)?;
+        Ok(true)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -504,6 +523,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            save_export,
             get_projects_directory,
             project_directory_has_workspace,
             pick_projects_directory,
@@ -520,4 +540,84 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running Cubeon Bench desktop");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn replacing_an_export_replaces_the_complete_file() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("pack.zip");
+        atomic_write(&path, b"long original content").unwrap();
+        atomic_write(&path, b"new").unwrap();
+        assert_eq!(fs::read(path).unwrap(), b"new");
+        assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn moving_workspace_copies_assets_and_preserves_the_original() {
+        let root = tempfile::tempdir().unwrap();
+        let original = root.path().join("original");
+        let destination = root.path().join("destination");
+        fs::create_dir_all(&original).unwrap();
+        fs::create_dir_all(&destination).unwrap();
+        let store = ProjectStore::new(root.path().join("settings.json"));
+        store.set_directory(original.clone()).unwrap();
+        let data = ProjectStore::data_directory(&original);
+        atomic_write(&data.join("workspace.json"), br#"{"projects":[]}"#).unwrap();
+        atomic_write(&data.join("assets/pack.zip"), b"binary pack").unwrap();
+        store.set_directory(destination.clone()).unwrap();
+        assert_eq!(
+            fs::read(data.join("assets/pack.zip")).unwrap(),
+            b"binary pack"
+        );
+        assert_eq!(
+            fs::read(ProjectStore::data_directory(&destination).join("assets/pack.zip")).unwrap(),
+            b"binary pack"
+        );
+        let reopened = ProjectStore::new(root.path().join("settings.json"));
+        assert_eq!(
+            reopened.directory().unwrap().unwrap(),
+            fs::canonicalize(destination).unwrap()
+        );
+    }
+
+    #[test]
+    fn opening_existing_workspace_does_not_overwrite_it() {
+        let root = tempfile::tempdir().unwrap();
+        let original = root.path().join("original");
+        let destination = root.path().join("existing");
+        for folder in [&original, &destination] {
+            fs::create_dir_all(folder).unwrap();
+        }
+        let store = ProjectStore::new(root.path().join("settings.json"));
+        store.set_directory(original.clone()).unwrap();
+        atomic_write(
+            &ProjectStore::data_directory(&original).join("workspace.json"),
+            b"original",
+        )
+        .unwrap();
+        let existing = ProjectStore::data_directory(&destination).join("workspace.json");
+        atomic_write(&existing, b"existing workspace").unwrap();
+        store.set_directory(destination).unwrap();
+        assert_eq!(fs::read(existing).unwrap(), b"existing workspace");
+    }
+
+    #[test]
+    fn asset_ids_cannot_escape_the_workspace() {
+        for id in [
+            "",
+            "../pack",
+            "a/b",
+            "a\\b",
+            "/tmp/pack",
+            "C:pack",
+            "pack.zip",
+        ] {
+            assert!(validate_asset_id(id).is_err(), "accepted {id}");
+        }
+        assert!(validate_asset_id("p123-valid_ID").is_ok());
+    }
 }

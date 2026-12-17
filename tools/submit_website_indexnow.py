@@ -43,7 +43,7 @@ def sitemap_urls(source):
         parsed = urlsplit(url)
         if (parsed.scheme + '://' + parsed.netloc != ORIGIN or parsed.query or parsed.fragment
                 or parsed.path in ('/ar', '/uk', '/ru')
-                or not re.fullmatch(r'/|/[a-z][a-z0-9-]*', parsed.path)):
+                or not re.fullmatch(r'/(?:cubeon-bench(?:/downloads)?|[a-z][a-z0-9-]*)?', parsed.path)):
             raise ValueError('The sitemap contains a noncanonical URL: ' + str(url))
     return urls
 
@@ -52,6 +52,8 @@ def local_page(url):
     name = urlsplit(url).path.lstrip('/') or 'index'
     if name == 'cubeon-bench':
         return WEB / name / 'index.html'
+    if name.startswith('cubeon-bench/'):
+        return WEB / (name + '.html')
     if name == 'index':
         return WEB / 'index.html'
     return WEB / 'pages' / (name + '.html')

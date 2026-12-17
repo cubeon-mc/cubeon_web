@@ -53,7 +53,7 @@ vm.createContext(worker);
 vm.runInContext(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), worker);
 for (const [path, expected] of [['', 'index.html'], ['index.html', 'index.html'],
   ['workspace', 'workspace.html'], ['workspace.html', 'workspace.html'],
-  ['landing', 'landing.html'], ['landing.html', 'landing.html'], ['missing', null], ['missing/workspace', null]]) {
+  ['landing', 'landing.html'], ['landing.html', 'landing.html'], ['downloads', 'downloads.html'], ['downloads.html', 'downloads.html'], ['missing', null], ['missing/workspace', null]]) {
   assert.equal(worker.navigationPage(new URL(path, base)), expected);
 }
 for (const [alias, path] of [['workspace.html', 'workspace'], ['workspace/', 'workspace'],

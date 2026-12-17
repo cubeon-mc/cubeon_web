@@ -710,11 +710,6 @@
     document.getElementById('packTaskClose').hidden = !state;
     if (state === 'done') taskTimer = setTimeout(function () { host.hidden = true; }, 2200);
   }
-  function download(blob, filename) {
-    var url = URL.createObjectURL(blob), link = document.createElement('a');
-    link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
-  }
   function filename(name, extension) { return (name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').trim() || 'Minecraft pack') + extension; }
   async function importFile(file) {
     if (!file || busy) return null;
@@ -758,10 +753,10 @@
           cv.width = original.width; cv.height = original.height; cv.getContext('2d').drawImage(original, 0, 0);
           image = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
         }
-        download(await codec.png(image), filename(snapshot.name, '.png'));
+        if (!await window.BenchArchive.download(await codec.png(image), filename(snapshot.name, '.png'))) { task(1, 'Export canceled', 'done'); return; }
         task(1, 'Skin PNG ready', 'done');
       } else {
-        download(await buildZip(snapshot, task), filename(snapshot.name, '.zip'));
+        if (!await window.BenchArchive.download(await buildZip(snapshot, task), filename(snapshot.name, '.zip'))) { task(1, 'Export canceled', 'done'); return; }
         task(1, 'Minecraft resource pack ZIP ready', 'done');
       }
       window.CB.toast('Downloaded “' + snapshot.name + '”.');

@@ -496,6 +496,8 @@ body.inapp .theme{display:none}
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/studio.css">
 <link rel="stylesheet" href="css/image-import.css">
+<link rel="stylesheet" href="css/desktop.css">
+<script defer src="js/desktop-download.js"></script>
 </head>
 <body>
 <button class="theme" id="theme" type="button" aria-label="Toggle dark theme">
@@ -590,6 +592,7 @@ body.inapp .theme{display:none}
       </div>
     </header>
 
+    <aside class="desktop-announcement workspace-desktop" data-desktop-promo aria-label="Cubeon Bench desktop"><a href="downloads" target="_blank" rel="noopener"><span class="desktop-new">NEW</span><span>Your workshop, now on desktop.<strong>Download Cubeon Bench for Linux &amp; Windows ↗</strong></span></a><button type="button" data-dismiss-desktop aria-label="Dismiss desktop announcement">×</button></aside>
     <section class="view on" id="v-home" aria-labelledby="homeTitle">
       <header class="home-heading">
         <div>
@@ -653,7 +656,7 @@ body.inapp .theme{display:none}
           <div class="fr"><div><b>Replay onboarding</b><br><small class="mu">Walk through the setup again.</small></div><button class="gb" type="button" id="replay">Replay</button></div>
           <div class="fr"><div><b>Move all projects to Trash</b><br><small class="mu">Restore them below whenever you need them.</small></div><button class="dg" type="button" id="clr">Move all to Trash</button></div>
         </div>
-        <div class="card" id="offlineCard" data-settings-page="offline" hidden><h4>Offline access</h4>
+        <div class="card" id="offlineCard" data-settings-page="offline" hidden><h4>Offline access</h4><p data-desktop-promo>Prefer a desktop app? <a href="downloads" target="_blank" rel="noopener">Download Cubeon Bench for Linux or Windows ↗</a>. Move your browser projects with a workspace backup.</p>
           <p class="offline-status" id="offlineStatus" role="status">Preparing offline access…</p>
           <div class="workspace-buttons"><button class="gb" type="button" id="prepareOffline">Prepare offline access</button><button class="gb" type="button" id="installApp">Install Cubeon Bench</button><button class="gb" type="button" id="updateApp" hidden>Save and update app</button></div>
           <small class="mu">Install on this device or keep using your browser. Your projects stay in the same browser profile.</small>
@@ -763,6 +766,7 @@ body.inapp .theme{display:none}
         </div>
         <button class="ibtn" id="edContext" type="button" aria-label="Texture actions" aria-haspopup="true" aria-expanded="false" aria-controls="textureMenu"><i data-i="dots"></i></button>
         <button class="ibtn" id="edDetails" type="button" aria-label="Pack details" title="Pack details"><i data-i="set"></i></button>
+        <a class="editor-desktop-link" data-desktop-promo href="downloads" target="_blank" rel="noopener" aria-label="Download Cubeon Bench desktop" title="Cubeon Bench desktop is here — download now">Get desktop ↗</a>
         <button class="gb editor-export" id="edExport" type="button" aria-label="Export Minecraft resource pack ZIP" title="Export resource pack ZIP"><i data-i="download"></i><span>Export</span></button>
         <button class="ibtn edm" id="edR" type="button" aria-label="Editor tools" aria-controls="edRight" aria-expanded="false" title="Editor tools"><i data-i="set"></i></button>
       </div>

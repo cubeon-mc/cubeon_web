@@ -13,7 +13,7 @@ class Handler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         path = unquote(urlsplit(path).path)
         relative = path.removeprefix(BASE).lstrip('/')
-        if relative in ('landing', 'workspace'):
+        if relative in ('landing', 'workspace', 'downloads'):
             relative += '.html'
         candidate = (ROOT / relative).resolve()
         return str(candidate if candidate.is_relative_to(ROOT) else ROOT / '__invalid_path__')
@@ -28,7 +28,7 @@ class Handler(SimpleHTTPRequestHandler):
             name = path.removeprefix(BASE).removesuffix('/').removesuffix('.html')
             if name == 'index':
                 target = BASE
-            elif name in ('landing', 'workspace'):
+            elif name in ('landing', 'workspace', 'downloads'):
                 target = BASE + name
         else:
             self.send_error(404)

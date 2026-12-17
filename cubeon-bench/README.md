@@ -3,6 +3,10 @@
 A local Minecraft Java texture-pack and skin editor. Projects, imported files,
 preferences, and activity stay in your browser. No account is required.
 
+The Linux and Windows desktop app shares this editor and saves projects in a
+folder you choose. `/cubeon-bench/downloads` provides installers and migration
+steps. See [desktop/README.md](desktop/README.md) for builds and releases.
+
 The public `/cubeon-bench` entry shows the landing page on your first visit.
 Opening the workspace saves `cb-bench-entered` locally; later visits open
 `/cubeon-bench/workspace` directly. Existing `cb-data` workspace saves also skip

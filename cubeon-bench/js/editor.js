@@ -1481,7 +1481,7 @@
   }
   async function exportPNG(){
     if(!E.doc)return;prepareExport();var d=E.doc;
-    try{var blob=await codec.png(clone(d.data));BenchArchive.download(blob,d.id.split('/').pop().replace(':','-')+'.png');CB.toast('Texture PNG downloaded.')}catch(error){CB.toast(error.message)}
+    try{var blob=await codec.png(clone(d.data));if(!await BenchArchive.download(blob,d.id.split('/').pop().replace(':','-')+'.png'))return;CB.toast('Texture PNG downloaded.')}catch(error){CB.toast(error.message)}
   }
   function refreshDetails(){
     if(!E.p)return;

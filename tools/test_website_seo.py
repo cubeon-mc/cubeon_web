@@ -71,6 +71,8 @@ class SEOTests(unittest.TestCase):
             if not path.stem.isdigit():
                 self.pages[path.stem] = Page(path.read_text())
         self.bench = Page((WEB / 'cubeon-bench/index.html').read_text())
+        self.bench_pages = {'cubeon-bench': self.bench,
+                            'cubeon-bench/downloads': Page((WEB / 'cubeon-bench/downloads.html').read_text())}
 
     def page_path(self, key):
         return WEB / ('index.html' if key == 'index' else f'pages/{key}.html')
@@ -78,7 +80,7 @@ class SEOTests(unittest.TestCase):
     def test_canonical_inventory_and_sitemap(self):
         expected = set()
         titles, descriptions = [], []
-        for key, page in {**self.pages, 'cubeon-bench': self.bench}.items():
+        for key, page in {**self.pages, **self.bench_pages}.items():
             with self.subTest(page=key):
                 if key.isdigit():
                     self.assertIn('noindex', ','.join(page.meta.get('robots', [])))
@@ -87,7 +89,7 @@ class SEOTests(unittest.TestCase):
                 expected.add(url)
                 self.assertEqual(page.canonicals, [url])
                 self.assertEqual(page.meta['og:url'], [url])
-                self.assertEqual(page.meta['og:site_name'], ['Cubeon Launcher'])
+                self.assertEqual(page.meta['og:site_name'], ['Cubeon Bench' if key == 'cubeon-bench/downloads' else 'Cubeon Launcher'])
                 self.assertNotIn('noindex', ','.join(page.meta.get('robots', [])))
                 self.assertEqual(len(page.headings), 1)
                 self.assertTrue(page.title.strip())
@@ -116,7 +118,7 @@ class SEOTests(unittest.TestCase):
         for page in sitemap.findall('s:url', namespace):
             page_url = page.find('s:loc', namespace).text
             page_key = urlsplit(page_url).path.strip('/') or 'index'
-            html = self.bench if page_key == 'cubeon-bench' else self.pages[page_key]
+            html = self.bench_pages[page_key] if page_key in self.bench_pages else self.pages[page_key]
             for image in page.findall('image:image', namespace):
                 location = image.find('image:loc', namespace)
                 self.assertIsNotNone(location)

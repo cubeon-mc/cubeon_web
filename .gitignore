@@ -21,3 +21,7 @@ __pycache__/
 /cosmetics/
 archive/
 *.log
+
+# Cubeon Bench desktop packaging
+/cubeon-bench/desktop/release/
+/cubeon-bench/desktop/src-tauri/gen/

@@ -4,13 +4,12 @@ from pathlib import Path
 import re
 import shutil
 
-ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "target" / "cubeon-bench-desktop"
+OUTPUT = SOURCE / "dist"
 
 
 def main() -> None:
-    if OUTPUT != ROOT / "target" / "cubeon-bench-desktop":
+    if OUTPUT != SOURCE / "dist":
         raise RuntimeError("Refusing to stage desktop assets outside the build target.")
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
@@ -18,7 +17,7 @@ def main() -> None:
     shutil.copytree(
         SOURCE,
         app,
-        ignore=shutil.ignore_patterns("README.md", "tools", "desktop", "__pycache__"),
+        ignore=shutil.ignore_patterns("README.md", "tools", "desktop", "dist", "__pycache__", "downloads.html"),
     )
     for page in ("index.html", "landing.html", "workspace.html"):
         path = app / page
@@ -35,9 +34,9 @@ def main() -> None:
         path.write_text(html, encoding="utf-8")
     (OUTPUT / "index.html").write_text(
         "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\">"
-        "<meta http-equiv=\"refresh\" content=\"0;url=/cubeon-bench/\">"
-        "<title>Cubeon Bench</title><script>location.replace('/cubeon-bench/')</script>"
-        "<a href=\"/cubeon-bench/\">Open Cubeon Bench</a></html>\n",
+        "<meta http-equiv=\"refresh\" content=\"0;url=/cubeon-bench/workspace.html\">"
+        "<title>Cubeon Bench</title><script>location.replace('/cubeon-bench/workspace.html')</script>"
+        "<a href=\"/cubeon-bench/workspace.html\">Open Cubeon Bench</a></html>\n",
         encoding="utf-8",
     )
     print(f"Staged Cubeon Bench desktop assets in {OUTPUT}")

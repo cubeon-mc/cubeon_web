@@ -1,21 +1,23 @@
 (function () {
   'use strict';
-  var CB = window.CB, registration, installPrompt, offlineReady = false;
+  var CB = window.CB, desktop = !!window.CubeonDesktopStorage, registration, installPrompt, offlineReady = desktop;
   var $ = function (selector) { return document.querySelector(selector); };
-  var development=['localhost','127.0.0.1','[::1]'].includes(location.hostname),startedWithController=!!navigator.serviceWorker&&!!navigator.serviceWorker.controller,reloading=false;
+  var development=!desktop&&['localhost','127.0.0.1','[::1]'].includes(location.hostname),startedWithController=!!navigator.serviceWorker&&!!navigator.serviceWorker.controller,reloading=false;
   if(development&&'serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',async function(){if(!startedWithController||reloading)return;reloading=true;if(window.Ed)window.Ed.prepareExport();if(await LocalStore.flush())location.reload();else{reloading=false;CB.toast('App updated. Back up unsaved work before reloading.');}});
   function connection() {
     var badge = $('#connectionBadge');
+    if (desktop) { badge.textContent = 'Desktop · Offline ready'; badge.dataset.ready = 'true'; badge.title = 'Editor and textures are bundled. Projects save in your chosen folder.'; return; }
     badge.textContent = !navigator.onLine ? 'Offline' : offlineReady ? 'Offline ready' : 'Online';
     badge.dataset.ready = String(offlineReady); badge.title = !navigator.onLine ? 'Working offline · projects save on this device' : offlineReady ? 'This app and all bundled textures are available offline' : 'Set up offline access in Settings';
   }
   function status(text, error) { $('#offlineStatus').textContent = text; $('#offlineStatus').classList.toggle('offline-error', !!error); }
   function installed() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
   function installState() {
-    $('#installApp').hidden = installed();
+    $('#installApp').hidden = desktop || installed();
     $('#installApp').textContent = installPrompt ? 'Install Cubeon Bench' : 'How to install';
   }
   async function prepareOffline() {
+    if (desktop) { status('The desktop editor and bundled textures are ready offline.'); connection(); return; }
     if (location.protocol === 'file:') { offlineReady = true; status('File mode works offline with the bundled textures. For app installation, serve this folder over localhost or HTTPS.'); connection(); return; }
     if (!('serviceWorker' in navigator) || !window.isSecureContext) { status('Offline installation needs HTTPS or localhost. Editing and local saves work here.', true); return; }
     $('#prepareOffline').disabled = true; status('Saving the app and all 3,964 textures for offline use…');
@@ -32,7 +34,7 @@
   window.addEventListener('appinstalled', function () { installPrompt = null; installState(); CB.toast('Cubeon Bench installed.'); });
   window.addEventListener('online', connection); window.addEventListener('offline', connection);
   $('#prepareOffline').onclick = prepareOffline;
-  $('#connectionBadge').onclick = function () { CB.go('settings');CB.settingsPage('offline'); $('#offlineCard').scrollIntoView({block: 'center'}); };
+  $('#connectionBadge').onclick = function () { CB.go('settings'); if (desktop) { CB.settingsPage('workspace'); return; } CB.settingsPage('offline'); $('#offlineCard').scrollIntoView({block: 'center'}); };
   $('#installApp').onclick = async function () {
     if (installPrompt) { var prompt = installPrompt; installPrompt = null; await prompt.prompt(); await prompt.userChoice; installState(); }
     else await AppDialog.open({title: 'Install Cubeon Bench', accept: 'Got it', noCancel: true, html: '<p>Open this app over HTTPS or localhost. In Chrome or Edge, choose <b>Install app</b> from the address bar or browser menu. On iPhone or iPad, use Safari’s <b>Share → Add to Home Screen</b>. Other browsers can bookmark the app.</p><p>Keep using the same browser profile and address to access your projects. Use Settings → Backups to move them between devices.</p>'});

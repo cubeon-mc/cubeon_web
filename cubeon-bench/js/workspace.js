@@ -31,7 +31,7 @@
     if (busy) return; busy = true;
     try {
       progress(.02, 'Preparing workspace backup…');
-      archive.download(await buildBackup(), 'Cubeon Bench ' + new Date().toISOString().slice(0, 10) + '.cubeon.zip');
+      if (!await archive.download(await buildBackup(), 'Cubeon Bench ' + new Date().toISOString().slice(0, 10) + '.cubeon.zip')) { progress(1, 'Backup canceled', 'done'); return; }
       CB.D.lastBackup = Date.now(); CB.save(); CB.renderAll(); progress(1, 'Workspace backup downloaded', 'done');
       CB.toast('All projects, textures, and imported files backed up.');
     } catch (error) { progress(0, error.message, 'error'); CB.toast(error.message); }

@@ -7,7 +7,10 @@
   
   async function getDirectory() {
     var directory = await invoke('get_projects_directory');
-    if (!directory) throw new Error('Cubeon Bench has no selected project folder. Restart the app and choose one.');
+    while (!directory) {
+      await new Promise(function (resolve) { setTimeout(resolve, 150); });
+      directory = await invoke('get_projects_directory');
+    }
     return directory;
   }
 
@@ -34,6 +37,9 @@
 
   var desktop = {
     ready: getDirectory(),
+    saveExport: async function (blob, name) {
+      return invoke('save_export', {name: name, bytes: Array.from(new Uint8Array(await blob.arrayBuffer()))});
+    },
     loadWorkspace: function () { return invoke('load_workspace'); },
     saveWorkspace: function (state) { return invoke('save_workspace', {state: state}); },
     saveAssetBundle: saveAssetBundle,
@@ -44,6 +50,8 @@
   window.CubeonDesktopStorage = desktop;
 
   document.addEventListener('DOMContentLoaded', function () {
+    var legal = document.querySelector('.shell .legal');
+    if (legal) legal.textContent = 'Projects and imported packs stay in your chosen folder. Export a ZIP to back up or share your pack.';
     var folderRow = document.getElementById('desktopProjectFolder');
     if (!folderRow) return;
     folderRow.hidden = false;
