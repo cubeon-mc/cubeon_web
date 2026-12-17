@@ -146,83 +146,83 @@
   "rewrites": [
     {
       "source": "/about",
-      "destination": "/pages/about.html"
+      "destination": "/pages/about"
     },
     {
       "source": "/benchmarks",
-      "destination": "/pages/benchmarks.html"
+      "destination": "/pages/benchmarks"
     },
     {
       "source": "/cookies",
-      "destination": "/pages/cookies.html"
+      "destination": "/pages/cookies"
     },
     {
       "source": "/cosmetics",
-      "destination": "/pages/cosmetics.html"
+      "destination": "/pages/cosmetics"
     },
     {
       "source": "/docs",
-      "destination": "/pages/docs.html"
+      "destination": "/pages/docs"
     },
     {
       "source": "/doctor",
-      "destination": "/pages/doctor.html"
+      "destination": "/pages/doctor"
     },
     {
       "source": "/download",
-      "destination": "/pages/download.html"
+      "destination": "/pages/download"
     },
     {
       "source": "/files",
-      "destination": "/pages/files.html"
+      "destination": "/pages/files"
     },
     {
       "source": "/getting-started",
-      "destination": "/pages/getting-started.html"
+      "destination": "/pages/getting-started"
     },
     {
       "source": "/help",
-      "destination": "/pages/help.html"
+      "destination": "/pages/help"
     },
     {
       "source": "/licenses",
-      "destination": "/pages/licenses.html"
+      "destination": "/pages/licenses"
     },
     {
       "source": "/minecraft-launcher",
-      "destination": "/pages/minecraft-launcher.html"
+      "destination": "/pages/minecraft-launcher"
     },
     {
       "source": "/modpacks",
-      "destination": "/pages/modpacks.html"
+      "destination": "/pages/modpacks"
     },
     {
       "source": "/mods",
-      "destination": "/pages/mods.html"
+      "destination": "/pages/mods"
     },
     {
       "source": "/multiplayer",
-      "destination": "/pages/multiplayer.html"
+      "destination": "/pages/multiplayer"
     },
     {
       "source": "/privacy",
-      "destination": "/pages/privacy.html"
+      "destination": "/pages/privacy"
     },
     {
       "source": "/refunds",
-      "destination": "/pages/refunds.html"
+      "destination": "/pages/refunds"
     },
     {
       "source": "/store",
-      "destination": "/pages/store.html"
+      "destination": "/pages/store"
     },
     {
       "source": "/terms",
-      "destination": "/pages/terms.html"
+      "destination": "/pages/terms"
     },
     {
       "source": "/troubleshooting",
-      "destination": "/pages/troubleshooting.html"
+      "destination": "/pages/troubleshooting"
     },
     {
       "source": "/403",
