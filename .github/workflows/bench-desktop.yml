@@ -61,6 +61,11 @@ jobs:
           mkdir -p src-tauri/webview2-fixed
           curl --fail --location --retry 3 "$WEBVIEW2_URL" -o src-tauri/webview2-fixed.cab
           7z x src-tauri/webview2-fixed.cab -osrc-tauri/webview2-fixed -y
+          WEBVIEW2_DIR="$(dirname "$(find src-tauri/webview2-fixed -type f -iname 'msedgewebview2.exe' -print -quit)")"
+          test -n "$WEBVIEW2_DIR" -a -f "$WEBVIEW2_DIR/msedgewebview2.exe"
+          if [ "$WEBVIEW2_DIR" != "src-tauri/webview2-fixed" ]; then
+            cp -a "$WEBVIEW2_DIR"/. src-tauri/webview2-fixed/
+          fi
           test -f src-tauri/webview2-fixed/msedgewebview2.exe
           rm src-tauri/webview2-fixed.cab
       - name: Build installers
