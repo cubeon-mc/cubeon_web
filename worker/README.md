@@ -9,7 +9,7 @@ environment after deploying.
 
 New downloadable capes use a Neon catalog behind the existing website's
 read-only `/api/cosmetics` endpoint. Owner publishing tooling lives in the
-separate [cubeon_launcher](https://github.com/cubeon-dev/cubeon_launcher)
+separate [cubeon_launcher](https://github.com/cubeon-mc/cubeon_launcher)
 repository; see [Neon cosmetics store](../docs/development/cosmetics-store.md)
 for schema, the single sample, later uploads, hosting and verification.
 

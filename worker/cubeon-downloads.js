@@ -52,7 +52,7 @@
  * must not fail because the cache had a bad day.
  */
 
-const REPOSITORY = "cubeon-dev/cubeon_launcher";
+const REPOSITORY = "cubeon-mc/cubeon_launcher";
 
 // Routes -> release asset names. Keep in sync with the ROUTES list in
 // assets/site.js (which counts presses) and vercel.json.

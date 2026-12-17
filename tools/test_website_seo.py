@@ -330,7 +330,7 @@ class SEOTests(unittest.TestCase):
             graphs[key] = {entry['@type']: entry for entry in schema['@graph']}
         home, about = graphs['index'], graphs['about']
         self.assertEqual(home['SoftwareApplication'], about['SoftwareApplication'])
-        self.assertEqual(home['SoftwareApplication']['sameAs'], 'https://github.com/cubeon-dev/cubeon_launcher')
+        self.assertEqual(home['SoftwareApplication']['sameAs'], 'https://github.com/cubeon-mc/cubeon_launcher')
         self.assertEqual(about['AboutPage']['mainEntity'], {'@id': home['SoftwareApplication']['@id']})
         self.assertEqual(about['AboutPage']['url'], self.pages['about'].canonicals[0])
         self.assertEqual(home['SoftwareSourceCode']['targetProduct'], home['WebPage']['mainEntity'])
@@ -338,8 +338,8 @@ class SEOTests(unittest.TestCase):
         self.assertIn('LICENSE', home['SoftwareApplication']['license'])
         for page in ('index', 'docs'):
             self.assertIn('/about', self.pages[page].links)
-        for link in ('https://www.ylet.online/', 'https://github.com/cubeon-dev/cubeon_launcher',
-                     'https://github.com/cubeon-dev/cubeon_launcher/releases/latest'):
+        for link in ('https://www.ylet.online/', 'https://github.com/cubeon-mc/cubeon_launcher',
+                     'https://github.com/cubeon-mc/cubeon_launcher/releases/latest'):
             self.assertIn(link, self.pages['about'].links)
 
     def test_search_crawlers_can_read_pages_but_not_private_api(self):

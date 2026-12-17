@@ -1,4 +1,4 @@
-> **Note:** The runtime API and bundled catalog live in this repository. Owner authoring/publishing tools such as `worker/manage-cosmetics.py`, `publish-cosmetics.sh` and `tools/gen_cosmetics.py` live in the separate [cubeon_launcher](https://github.com/cubeon-dev/cubeon_launcher) repository.
+> **Note:** The runtime API and bundled catalog live in this repository. Owner authoring/publishing tools such as `worker/manage-cosmetics.py`, `publish-cosmetics.sh` and `tools/gen_cosmetics.py` live in the separate [cubeon_launcher](https://github.com/cubeon-mc/cubeon_launcher) repository.
 
 [Documentation](../README.md) / Development
 

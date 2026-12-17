@@ -4,9 +4,9 @@
 
 Backend, website and delivery references. Launcher-side paths such as
 `cubeon/...` refer to the separate
-[cubeon_launcher](https://github.com/cubeon-dev/cubeon_launcher) repository;
+[cubeon_launcher](https://github.com/cubeon-mc/cubeon_launcher) repository;
 client paths refer to
-[cubeon_client](https://github.com/cubeon-dev/cubeon_client).
+[cubeon_client](https://github.com/cubeon-mc/cubeon_client).
 
 ## Development
 

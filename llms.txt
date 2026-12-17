@@ -1,6 +1,6 @@
 # Cubeon Launcher
 
-> Cubeon Launcher is a free, GPL-3.0 open-source desktop launcher for Minecraft Java Edition on Windows and Linux. The official website is https://www.ylet.online/ and the official repository is https://github.com/cubeon-dev/cubeon_launcher.
+> Cubeon Launcher is a free, GPL-3.0 open-source desktop launcher for Minecraft Java Edition on Windows and Linux. The official website is https://www.ylet.online/ and the official repository is https://github.com/cubeon-mc/cubeon_launcher.
 
 ## Product facts
 
@@ -25,9 +25,9 @@
 
 - [Project facts](https://www.ylet.online/about): product identity, platforms, profiles and limitations.
 - [Downloads](https://www.ylet.online/download): official platform downloads.
-- [Source code](https://github.com/cubeon-dev/cubeon_launcher): source and build instructions.
-- [Releases](https://github.com/cubeon-dev/cubeon_launcher/releases): current binaries, release notes and beta labels.
-- [License](https://github.com/cubeon-dev/cubeon_launcher/blob/main/LICENSE): GNU General Public License v3.0 source license.
+- [Source code](https://github.com/cubeon-mc/cubeon_launcher): source and build instructions.
+- [Releases](https://github.com/cubeon-mc/cubeon_launcher/releases): current binaries, release notes and beta labels.
+- [License](https://github.com/cubeon-mc/cubeon_launcher/blob/main/LICENSE): GNU General Public License v3.0 source license.
 
 ## Player documentation
 
@@ -47,7 +47,7 @@
 
 ## Support and policies
 
-- [Issues](https://github.com/cubeon-dev/cubeon_launcher/issues): bug reports.
+- [Issues](https://github.com/cubeon-mc/cubeon_launcher/issues): bug reports.
 - [Official community](https://discord.gg/DTbG8P3Ru9): Cubeon Discord support.
 - [Privacy](https://www.ylet.online/privacy): data handling.
 - [Third-party credits](https://www.ylet.online/licenses): bundled component licenses.

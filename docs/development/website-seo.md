@@ -155,7 +155,7 @@ reviewers. A concise listing description is:
 > It starts with a local player profile. In-Game Account Switcher provides
 > Microsoft sign-in inside compatible modded Java instances.
 > Official website: https://www.ylet.online/ . Source and releases:
-> https://github.com/cubeon-dev/cubeon_launcher .
+> https://github.com/cubeon-mc/cubeon_launcher .
 
 Useful independent references include actual installation tutorials, gameplay
 demonstrations, release coverage and reviews that link to the official project.

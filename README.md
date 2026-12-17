@@ -20,12 +20,12 @@ Vercel from the repository root.
 
 Related repositories:
 
-- [cubeon_launcher](https://github.com/cubeon-dev/cubeon_launcher) — desktop launcher
-- [cubeon_client](https://github.com/cubeon-dev/cubeon_client) — in-game client mods
+- [cubeon_launcher](https://github.com/cubeon-mc/cubeon_launcher) — desktop launcher
+- [cubeon_client](https://github.com/cubeon-mc/cubeon_client) — in-game client mods
 
 ## Deploying on Vercel
 
-1. Import `cubeon-dev/cubeon_web` in Vercel.
+1. Import `cubeon-mc/cubeon_web` in Vercel.
 2. Leave **Root Directory** at the repository root.
 3. Framework preset: **Other** (no build command; `vercel.json` enables
    `cleanUrls`, `trailingSlash: false`, redirects, rewrites and function config).
