@@ -37,6 +37,9 @@ mod ID, version, Minecraft dependency, native menu and full-client marker.
 It reuses the existing owner Neon connection configuration and keeps database
 credentials out of the launcher:
 
+Run from the `cubeon_web` repository root with the sibling `../cubeon_client`
+checkout present (or `CUBEON_CLIENT_ROOT` set):
+
 ```bash
 python worker/manage-client.py --all
 npx wrangler deploy --config worker/wrangler-client.toml

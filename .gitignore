@@ -17,6 +17,7 @@ __pycache__/
 !.env.example
 .vercel/
 
-# Test captures and logs
+# Owner artwork and test captures
+/cosmetics/
 archive/
 *.log

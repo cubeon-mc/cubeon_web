@@ -1,4 +1,4 @@
-> **Note:** The runtime API and bundled catalog live in this repository. Owner authoring/publishing tools such as `worker/manage-cosmetics.py`, `publish-cosmetics.sh` and `tools/gen_cosmetics.py` live in the separate [cubeon_launcher](https://github.com/cubeon-mc/cubeon_launcher) repository.
+> **Note:** The runtime API, bundled catalog and owner publishing tools (`worker/manage-cosmetics.py`, `publish-cosmetics.sh`) live in this repository. Publishing validates and renders with the sibling [`cubeon_launcher`](https://github.com/cubeon-mc/cubeon_launcher) checkout (`../cubeon_launcher`), or `CUBEON_LAUNCHER_ROOT` when it lives elsewhere.
 
 [Documentation](../README.md) / Development
 
@@ -109,7 +109,7 @@ It is never a launcher setting or bundled asset. The website speaks Neon's
 [SQL-over-HTTPS protocol](https://github.com/neondatabase/serverless), using
 parameterized queries, certificate verification and bounded timeouts.
 
-From the repository root, using the project's Python environment:
+From the `cubeon_web` repository root, with the sibling `../cubeon_launcher` checkout present (or `CUBEON_LAUNCHER_ROOT` set), using the project's Python environment:
 
 ```bash
 python worker/manage-cosmetics.py sample
@@ -150,8 +150,8 @@ The published Bough Wings and Sunward Halo variants live under
 `cosmetics/` remain symlink aliases. Sync sees each stable ID once; retain
 the supplied PNG artwork and emissive masks when updating these collections.
 
-The script uses the checkout's `.venv` or `.venv-build`, falling back to
-`python3`. Set `CUBEON_PYTHON` to select another interpreter. The same commands
+The script uses the checkout's `.venv` or `.venv-build`, then the sibling
+launcher's environment, falling back to `python3`. Set `CUBEON_PYTHON` to select another interpreter. The same commands
 are available as `python worker/manage-cosmetics.py setup` and `sync`.
 
 Cape filenames produce stable ids and display names. An optional same-stem

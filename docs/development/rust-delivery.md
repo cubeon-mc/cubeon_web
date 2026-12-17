@@ -42,6 +42,9 @@ and builds platform artifacts. It does not publish automatically.
 
 Publish and deploy through the existing owner connection and Worker:
 
+Run from the `cubeon_web` repository root with the sibling `../cubeon_client`
+checkout present (or `CUBEON_CLIENT_ROOT` set):
+
 ```bash
 python worker/manage-rust.py --linux PATH.zip --windows PATH.zip \
   --source PATH.tar.gz --receipt build/rust-engine/neon-release.json
