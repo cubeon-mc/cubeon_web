@@ -1,0 +1,22 @@
+# Dependencies, build outputs and local tools
+node_modules/
+target/
+dist/
+build/
+.venv/
+.venv-build/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local environment and deployment state
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Test captures and logs
+archive/
+*.log

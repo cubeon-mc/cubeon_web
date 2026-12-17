@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Cubeon Bench",
+  "version": "0.1.0",
+  "identifier": "online.ylet.cubeonbench",
+  "build": {
+    "beforeDevCommand": "python3 ../tools/serve.py --host 127.0.0.1 --port 8000",
+    "devUrl": "http://127.0.0.1:8000/cubeon-bench/",
+    "beforeBuildCommand": "python3 ../tools/prepare_desktop.py",
+    "frontendDist": "../../../target/cubeon-bench-desktop"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Cubeon Bench",
+        "width": 1440,
+        "height": 920,
+        "minWidth": 900,
+        "minHeight": 620,
+        "visible": false
+      }
+    ],
+    "security": {
+      "capabilities": ["default"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["../icons/bench-maskable-512.png"]
+  }
+}
