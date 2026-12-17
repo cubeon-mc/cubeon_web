@@ -52,8 +52,8 @@ platforms and publishes the dedicated Bench release after both builds succeed.
 Keep the tag, Cargo/package/Tauri versions, and `js/desktop-download.js` release
 version together when releasing a new version. First releases are unsigned.
 
-The public `/cubeon-bench/downloads` page enables each installer link only when
-GitHub confirms its asset exists. Linux filenames are
+The public `/cubeon-bench/downloads` page links directly to the published
+release assets, with no GitHub API request at browse time. Linux filenames are
 `Cubeon-Bench-0.1.0-linux-x86_64.AppImage` and
 `Cubeon-Bench-0.1.0-linux-amd64.deb`; Windows uses
 `Cubeon-Bench-0.1.0-windows-x64-setup.exe`. Public release notes are in

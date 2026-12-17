@@ -50,35 +50,35 @@ vm.runInNewContext(read('js/desktop-storage.js'), {
 assert.equal(await storageWindow.CubeonDesktopStorage.ready, '/chosen/projects');
 assert.equal(queries, 2);
 
-// Missing, offline, and partial releases must never produce broken downloads.
-async function releasePage(response) {
-  const status = {textContent: ''};
-  const links = ['windows', 'appimage', 'deb'].map(key => ({
-    dataset: {benchDownload: key}, attributes: {'aria-disabled': 'true'},
-    removeAttribute(key) { delete this.attributes[key]; },
-    getAttribute(key) { return this.attributes[key]; }, addEventListener() {},
-  }));
-  vm.runInNewContext(read('js/desktop-download.js'), {
-    window: {}, navigator: {platform: 'Linux'},
-    document: {
-      documentElement: {classList: {toggle() {}}},
-      getElementById: () => status,
-      querySelector: () => null,
-      querySelectorAll: selector => selector === '[data-bench-download]' ? links : [],
-    },
-    fetch: async () => { if (response instanceof Error) throw response; return response; },
-    encodeURIComponent,
-  });
-  await new Promise(resolve => setImmediate(resolve));
-  return {status, links};
+// Installer links are static direct release URLs so downloads never depend on
+// the rate-limited GitHub API or client-side script execution.
+const downloads = read('downloads.html');
+const expectedAssets = {
+  windows: 'Cubeon-Bench-0.1.0-windows-x64-setup.exe',
+  appimage: 'Cubeon-Bench-0.1.0-linux-x86_64.AppImage',
+  deb: 'Cubeon-Bench-0.1.0-linux-amd64.deb',
+};
+for (const [key, name] of Object.entries(expectedAssets)) {
+  const tag = downloads.match(new RegExp(`<a[^>]*data-bench-download="${key}"[^>]*>`))?.[0];
+  assert.ok(tag, key);
+  assert.ok(tag.includes(`href="https://github.com/cubeon-mc/cubeon_web/releases/download/bench-v0.1.0/${name}"`), tag);
+  assert.ok(!tag.includes('aria-disabled'), tag);
+  assert.ok(!tag.includes('tabindex="-1"'), tag);
 }
-const unavailable = await releasePage({ok: false});
-assert.ok(unavailable.links.every(link => !link.href));
-assert.match(unavailable.status.textContent, /prepared|unavailable/);
-const offline = await releasePage(new Error('Offline'));
-assert.ok(offline.links.every(link => !link.href));
-const partial = await releasePage({ok: true, json: async () => ({assets: [{name: 'Cubeon-Bench-0.1.0-windows-x64-setup.exe', state: 'uploaded'}]})});
-assert.match(partial.links[0].href, /releases\/download\/bench-v0\.1\.0\/Cubeon-Bench/);
-assert.equal(partial.links[0].getAttribute('aria-disabled'), undefined);
-assert.ok(partial.links.slice(1).every(link => !link.href));
-console.log('Desktop configuration, export/cancel/failure, startup folder timing and release availability checks passed.');
+assert.ok(!read('js/desktop-download.js').includes('api.github.com'));
+assert.match(downloads, /id="desktopReleaseStatus"[^>]*>Version 0\.1\.0 · 64-bit desktop · Free to download</);
+const status = {textContent: ''};
+const recommendedCard = {dataset: {platform: 'linux'}, classList: {added: [], add(name) { this.added.push(name); }}, querySelector: () => ({hidden: true})};
+const otherCard = {dataset: {platform: 'windows'}, classList: {add() {}}, querySelector: () => ({hidden: true})};
+vm.runInNewContext(read('js/desktop-download.js'), {
+  window: {}, navigator: {platform: 'Linux'},
+  document: {
+    documentElement: {classList: {toggle() {}}},
+    getElementById: () => status,
+    querySelector: () => null,
+    querySelectorAll: selector => selector === '[data-platform]' ? [recommendedCard, otherCard] : [],
+  },
+});
+assert.deepEqual(recommendedCard.classList.added, ['recommended']);
+assert.equal(status.textContent, 'Version 0.1.0 · 64-bit desktop · Free to download');
+console.log('Desktop configuration, export/cancel/failure, startup folder timing and direct download links passed.');

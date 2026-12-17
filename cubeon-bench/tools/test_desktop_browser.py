@@ -28,15 +28,17 @@ def main():
             browser = playwright.chromium.launch(headless=True, args=['--no-sandbox'])
             for width in (1440, 390):
                 context = browser.new_context(viewport={'width': width, 'height': 950}, reduced_motion='reduce')
-                context.route('https://api.github.com/**', lambda route: route.fulfill(json={
-                    'assets': [{'name': 'Cubeon-Bench-0.1.0-' + suffix, 'state': 'uploaded'} for suffix in
-                               ('windows-x64-setup.exe', 'linux-x86_64.AppImage', 'linux-amd64.deb')]}))
                 page = context.new_page()
                 errors = []
                 page.on('pageerror', lambda error: errors.append(str(error)))
+                api_requests = []
+                page.on('request', lambda request: api_requests.append(request.url) if 'api.github.com' in request.url else None)
                 page.goto(base + 'downloads')
-                page.wait_for_function('document.querySelectorAll("[data-bench-download][href]").length === 3')
-                assert all('/bench-v0.1.0/Cubeon-Bench-' in href for href in page.locator('[data-bench-download]').evaluate_all('(links)=>links.map(link=>link.href)'))
+                hrefs = page.locator('[data-bench-download]').evaluate_all('(links)=>links.map(link=>link.href)')
+                assert len(hrefs) == 3 and all('/bench-v0.1.0/Cubeon-Bench-' in href for href in hrefs), hrefs
+                assert page.locator('[data-bench-download][aria-disabled="true"]').count() == 0
+                assert page.locator('#desktopReleaseStatus').inner_text().startswith('Version 0.1.0')
+                assert not api_requests, api_requests
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 page.screenshot(path=str(artifacts / f'downloads-{width}.png'), full_page=True)
                 page.goto(base + 'landing')

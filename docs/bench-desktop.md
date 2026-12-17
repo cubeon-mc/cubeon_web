@@ -13,7 +13,7 @@ Cubeon Launcher sources and delivery routes were not changed.
   folder selection timing fix, and native Save dialogs for exports/backups.
 - Bundled desktop offline mode without browser PWA installation or analytics.
 - `/cubeon-bench/downloads`, with Windows/Linux choices, setup instructions,
-  browser-workspace migration, release availability checks, and metadata.
+  browser-workspace migration, direct release download links, and metadata.
 - Landing announcement, dismissible workspace announcement, editor download
   link, and settings download link. Promotions are hidden inside desktop.
 - Matching changes in the local standalone `../cubeon_bench` copy.
@@ -51,9 +51,9 @@ public Linux releases. The Windows CI job builds natively with MSVC.
 No commit, push, public release, or website deployment was performed. Publishing
 a matching `bench-v0.1.0` tag runs both platform builds, then creates the public
 Bench release only after both jobs pass. Manual workflow runs produce artifacts
-without publishing. The download page checks the public release and enables
-only uploaded assets. Its fallback explains unavailable builds instead of
-linking to missing binaries. See `cubeon-bench/desktop/README.md` for commands.
+without publishing. The download page links directly to the published release
+assets, so downloads never depend on the rate-limited GitHub API. See
+`cubeon-bench/desktop/README.md` for commands.
 
 Build outputs were moved to `/tmp/cubeon-bench-build-target` after local home
 filesystem writes stalled. The final builds used an isolated source copy at
