@@ -22,7 +22,6 @@ class IndexNowTests(unittest.TestCase):
         expected = {url for path in page_files
                     for url in indexing.CrawlPage(path.read_text()).canonicals}
         expected.add(indexing.ORIGIN + '/cubeon-bench')
-        expected.add(indexing.ORIGIN + '/cubeon-bench/downloads')
         self.assertEqual(set(payload['urlList']), expected)
         self.assertEqual(payload['keyLocation'], indexing.ORIGIN + '/indexnow-key.txt')
         for url in ('https://preview.vercel.app/about', indexing.ORIGIN + '/api/doctor',

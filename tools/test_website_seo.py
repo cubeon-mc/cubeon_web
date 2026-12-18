@@ -71,8 +71,7 @@ class SEOTests(unittest.TestCase):
             if not path.stem.isdigit():
                 self.pages[path.stem] = Page(path.read_text())
         self.bench = Page((WEB / 'cubeon-bench/index.html').read_text())
-        self.bench_pages = {'cubeon-bench': self.bench,
-                            'cubeon-bench/downloads': Page((WEB / 'cubeon-bench/downloads.html').read_text())}
+        self.bench_pages = {'cubeon-bench': self.bench}
 
     def page_path(self, key):
         return WEB / ('index.html' if key == 'index' else f'pages/{key}.html')
@@ -89,7 +88,7 @@ class SEOTests(unittest.TestCase):
                 expected.add(url)
                 self.assertEqual(page.canonicals, [url])
                 self.assertEqual(page.meta['og:url'], [url])
-                self.assertEqual(page.meta['og:site_name'], ['Cubeon Bench' if key == 'cubeon-bench/downloads' else 'Cubeon Launcher'])
+                self.assertEqual(page.meta['og:site_name'], ['Cubeon Launcher'])
                 self.assertNotIn('noindex', ','.join(page.meta.get('robots', [])))
                 self.assertEqual(len(page.headings), 1)
                 self.assertTrue(page.title.strip())

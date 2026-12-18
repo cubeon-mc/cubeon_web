@@ -1,9 +1,8 @@
 (function () {
   'use strict';
-  var desktop = window.CubeonDesktopStorage || null;
-  var mode = desktop ? 'folder' : 'opening', queued = null, waiters = [], timer = 0, writing = null, fileCache = new Map();
+  var mode = 'opening', queued = null, waiters = [], timer = 0, writing = null, fileCache = new Map();
   var status = {state: 'opening', mode: mode};
-  var database = desktop ? Promise.resolve(null) : new Promise(function (resolve) {
+  var database = new Promise(function (resolve) {
     try {
       var request = indexedDB.open('cubeon-bench-local', 1);
       request.onupgradeneeded = function () {
@@ -43,12 +42,6 @@
     try { return JSON.parse(localStorage.getItem('cb-data') || 'null'); } catch (_) { return null; }
   }
   async function loadState() {
-    if (desktop) {
-      await desktop.ready;
-      var desktopState = await desktop.loadWorkspace();
-      signal('saved');
-      return desktopState;
-    }
     var db = await database;
     var persisted = db && await get(db, 'workspace', 'state');
     var state = persisted || legacy();
@@ -75,14 +68,9 @@
     queued = null; waiters = [];
     writing = (async function () {
       try {
-        if (desktop) {
-          await desktop.ready;
-          await desktop.saveWorkspace(state);
-        } else {
-          var db = await database;
-          if (db) { await put(db, 'workspace', 'state', state); bootstrap(state); }
-          else localStorage.setItem('cb-data', JSON.stringify(state));
-        }
+        var db = await database;
+        if (db) { await put(db, 'workspace', 'state', state); bootstrap(state); }
+        else localStorage.setItem('cb-data', JSON.stringify(state));
         signal(queued ? 'saving' : 'saved'); batch.forEach(function (w) { w.resolve(true); });
         return true;
       } catch (error) {
@@ -95,18 +83,10 @@
     return success;
   }
   function saveState(state) {
-    queued = state; clearTimeout(timer); signal('saving'); timer = setTimeout(flush, desktop ? 450 : 140);
+    queued = state; clearTimeout(timer); signal('saving'); timer = setTimeout(flush, 140);
     return new Promise(function (resolve, reject) { waiters.push({resolve: resolve, reject: reject}); });
   }
   async function putFiles(id, files) {
-    if (desktop) {
-      await desktop.ready;
-      var bundle = await window.BenchArchive.write(files);
-      await desktop.saveAssetBundle(id, new Uint8Array(await bundle.arrayBuffer()));
-      fileCache.set(id, files);
-      while (fileCache.size > 2) fileCache.delete(fileCache.keys().next().value);
-      return;
-    }
     var db = await database;
     if (!db) throw new Error('This browser cannot store large packs here. Open Cubeon Bench through a local server to enable local project storage.');
     await put(db, 'pack-files', id, files); fileCache.set(id, files);
@@ -116,14 +96,8 @@
     if (!id) return {};
     if (fileCache.has(id)) return fileCache.get(id);
     var files;
-    if (desktop) {
-      await desktop.ready;
-      var bundle = await desktop.loadAssetBundle(id);
-      files = await window.BenchArchive.read(new Blob([bundle]));
-    } else {
-      var db = await database;
-      files = db && await get(db, 'pack-files', id);
-    }
+    var db = await database;
+    files = db && await get(db, 'pack-files', id);
     if (!files) throw new Error('The imported pack files are missing from this browser. Import your ZIP backup to restore them.');
     fileCache.set(id, files);
     while (fileCache.size > 2) fileCache.delete(fileCache.keys().next().value);
@@ -133,12 +107,6 @@
     return [project.assetId, project.sky && project.sky.assetId].filter(Boolean);
   }
   async function deleteFiles(id) {
-    if (desktop) {
-      await desktop.ready;
-      await desktop.deleteAssetBundle(id);
-      fileCache.delete(id);
-      return;
-    }
     var db = await database;
     if (!db) return;
     await new Promise(function (resolve, reject) {
@@ -150,12 +118,6 @@
   }
   async function cleanFiles(projects) {
     var keep = new Set(projects.flatMap(assetIds));
-    if (desktop) {
-      await desktop.ready;
-      await desktop.cleanAssetBundles(Array.from(keep));
-      fileCache.clear();
-      return;
-    }
     var db = await database; if (!db) return;
     return new Promise(function (resolve, reject) {
       var tx = db.transaction('pack-files', 'readwrite'), store = tx.objectStore('pack-files'), request = store.getAllKeys();
@@ -165,16 +127,6 @@
   }
   async function commitWorkspace(state, assets) {
     if (!await flush()) throw new Error('Save your current workspace before writing new project files.');
-    if (desktop) {
-      await desktop.ready;
-      signal('saving');
-      try {
-        for (var id of Object.keys(assets)) await putFiles(id, assets[id]);
-        await desktop.saveWorkspace(state);
-        fileCache.clear(); bootstrap(state); signal('saved');
-        return;
-      } catch (error) { signal('error', error); throw error; }
-    }
     var db = await database;
     if (!db) throw new Error('Project files need local database storage. Open Bench over localhost or HTTPS.');
     signal('saving');

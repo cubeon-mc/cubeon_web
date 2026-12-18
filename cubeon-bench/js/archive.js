@@ -52,7 +52,6 @@
   }
   async function download(blob, name) {
     name = name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').trim() || 'Cubeon download';
-    if (window.CubeonDesktopStorage) return window.CubeonDesktopStorage.saveExport(blob, name);
     var url = URL.createObjectURL(blob), anchor = document.createElement('a');
     anchor.href = url; anchor.download = name;
     document.body.appendChild(anchor); anchor.click(); anchor.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 30000);

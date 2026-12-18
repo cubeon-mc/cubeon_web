@@ -1,6 +1,6 @@
 /* Bump the version whenever a shipped application asset changes. */
 'use strict';
-var VERSION = 'cubeon-bench-v2-20261217-desktop-2';
+var VERSION = 'cubeon-bench-v2-20261218-browser-only';
 var DEVELOPMENT = ['localhost','127.0.0.1','[::1]'].includes(self.location.hostname);
 var ROOT = new URL('./', self.location.href);
 function cleanResponse(response) {
@@ -11,7 +11,7 @@ function cleanResponse(response) {
     headers: new Headers(response.headers)
   });
 }
-var SHELL = ['downloads.html', 'css/desktop.css', 'js/desktop-download.js', 'js/desktop-storage.js', 'index.html', 'workspace.html', 'js/entry.js', 'css/workbench.css', 'css/app.css', 'css/studio.css', 'fonts/Inter.ttf', 'js/minecraft-textures.js', 'js/textures-manifest.js', 'js/textures-local.js',
+var SHELL = ['index.html', 'workspace.html', 'js/entry.js', 'css/workbench.css', 'css/app.css', 'css/studio.css', 'fonts/Inter.ttf', 'js/minecraft-textures.js', 'js/textures-manifest.js', 'js/textures-local.js',
   'js/local-store.js', 'js/texture-codec.js', 'js/texture-animation.js', 'js/archive.js', 'vendor/fflate.js', 'js/resource-packs.js',
   'js/motion.js', 'js/minecraft-preview.js', 'js/color-chooser.js', 'js/animation-controls.js', 'js/image-import.js', 'css/image-import.css', 'js/glow-brush.js',
   'js/sky.js', 'js/editor.js', 'js/ui-dialog.js',
@@ -44,7 +44,7 @@ function navigationPage(url) {
   if (path === root || path === root.slice(0, -1)) return 'index.html';
   if (!path.startsWith(root)) return null;
   var name = path.slice(root.length).replace(/\/$/, '').replace(/\.html$/, '');
-  return ['index', 'landing', 'workspace', 'downloads'].includes(name) ? name + '.html' : null;
+  return ['index', 'landing', 'workspace'].includes(name) ? name + '.html' : null;
 }
 self.addEventListener('fetch', function (event) {
   var request = event.request, url = new URL(request.url);

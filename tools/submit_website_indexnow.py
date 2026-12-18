@@ -43,7 +43,7 @@ def sitemap_urls(source):
         parsed = urlsplit(url)
         if (parsed.scheme + '://' + parsed.netloc != ORIGIN or parsed.query or parsed.fragment
                 or parsed.path in ('/ar', '/uk', '/ru')
-                or not re.fullmatch(r'/(?:cubeon-bench(?:/downloads)?|[a-z][a-z0-9-]*)?', parsed.path)):
+                or not re.fullmatch(r'/(?:cubeon-bench|[a-z][a-z0-9-]*)?', parsed.path)):
             raise ValueError('The sitemap contains a noncanonical URL: ' + str(url))
     return urls
 

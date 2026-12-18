@@ -269,13 +269,10 @@ Screenshots stay under `archive/ui-captures/`.
 `/cubeon-bench` serves `cubeon-bench/index.html` through Vercel clean URLs.
 The public landing page has its own social card, sitemap entry and website
 navigation link. `/cubeon-bench/workspace` uses `noindex, follow`.
-`/cubeon-bench/downloads` is an indexable page for the Linux and Windows
-desktop app; it is listed in `sitemap.xml` and enables installer links only
-when GitHub reports that the matching Bench release asset exists. Keep the
-production origin, workspace path, storage keys and service worker scope so
-returning users can reopen saved projects. The versioned Bench service worker
-redirects old `workspace.html`, `landing.html` and `downloads.html` bookmarks to
-their clean routes, including offline. Update landing assets with
+Keep the production origin, workspace path, storage keys and service worker
+scope so returning users can reopen saved projects. The versioned Bench service
+worker redirects old `workspace.html` and `landing.html` bookmarks to their
+clean routes, including offline. Update landing assets with
 `python3 tools/prepare_bench_site.py`.
 
 ## Cosmetics Store and project notes

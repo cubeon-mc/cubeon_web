@@ -4,8 +4,8 @@ The official Cubeon website, backend endpoints and Cubeon Bench in one
 repository. Deployed at [www.ylet.online](https://www.ylet.online/) with
 Vercel from the repository root.
 
-Cubeon Bench is intentionally kept inside this repository so the public website,
-landing pages, downloads page, and desktop packaging all use one source tree.
+Cubeon Bench is intentionally kept inside this repository so the website and
+landing pages use one source tree.
 There is no separate `cubeon_bench` organization repository.
 
 ## Contents
@@ -18,7 +18,7 @@ There is no separate `cubeon_bench` organization repository.
 | `api/` | Vercel Node functions: `doctor.js`, `cosmetics.js`, `status.js` |
 | `server/` | Shared server helpers (`neon.js`) |
 | `worker/` | Cloudflare Workers for skins, invites, friends, downloads, waitlist and client/rust delivery |
-| `cubeon-bench/` | Cubeon Bench: browser texture, skin and resource-pack editor (`/cubeon-bench`) and desktop app downloads (`/cubeon-bench/downloads`) |
+| `cubeon-bench/` | Cubeon Bench: browser texture, skin and resource-pack editor (`/cubeon-bench`) |
 | `docs/` | Backend, SEO, Doctor, delivery and architecture documentation |
 | `tools/` | Offline tests, content maintenance and social-card/preview generators |
 
@@ -44,15 +44,9 @@ How routing works:
   clean root URLs.
 - Error responses (`403`, `404`, `429`, `500`, `502`, `503`) are served by
   `api/status.js`, which bundles the HTML pages via `includeFiles`.
-- Cubeon Bench is static under `cubeon-bench/`; `/cubeon-bench` serves its
-  landing page, `/cubeon-bench/workspace` serves the editor and
-  `/cubeon-bench/downloads` serves the Linux and Windows desktop downloads. Its
-  service worker stays scoped to `/cubeon-bench/`.
-
-The Bench desktop app is built by `.github/workflows/bench-desktop.yml` from
-`cubeon-bench/desktop`. Pushing a `bench-v*` tag publishes the Linux `.deb`,
-Linux `.AppImage`, Windows NSIS installer and SHA-256 checksums to GitHub
-Releases; see `cubeon-bench/desktop/README.md`.
+- Cubeon Bench is static under `cubeon-bench/`; `/cubeon-bench` serves the
+  landing page and `/cubeon-bench/workspace` serves the editor. Its service
+  worker stays scoped to `/cubeon-bench/`.
 
 ## Local development and tests
 

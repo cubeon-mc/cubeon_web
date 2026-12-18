@@ -1,15 +1,9 @@
 # Cubeon Bench
 
-This directory is the canonical Bench source. It powers the browser app at
-`/cubeon-bench/` and the Linux/Windows desktop packages built by the parent
-`cubeon_web` repository. Keep website and desktop changes together here.
+This directory is the canonical source for the browser app at `/cubeon-bench/`.
 
 A local Minecraft Java texture-pack and skin editor. Projects, imported files,
 preferences, and activity stay in your browser. No account is required.
-
-The Linux and Windows desktop app shares this editor and saves projects in a
-folder you choose. `/cubeon-bench/downloads` provides installers and migration
-steps. See [desktop/README.md](desktop/README.md) for builds and releases.
 
 The public `/cubeon-bench` entry shows the landing page on your first visit.
 Opening the workspace saves `cb-bench-entered` locally; later visits open
