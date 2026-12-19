@@ -5,11 +5,9 @@ This directory is the canonical source for the browser app at `/cubeon-bench/`.
 A local Minecraft Java texture-pack and skin editor. Projects, imported files,
 preferences, and activity stay in your browser. No account is required.
 
-The public `/cubeon-bench` entry shows the landing page on your first visit.
-Opening the workspace saves `cb-bench-entered` locally; later visits open
-`/cubeon-bench/workspace` directly. Existing `cb-data` workspace saves also skip
-the introduction, without moving or changing projects. `/cubeon-bench/landing`
-always opens the introduction; blocked browser storage leaves it available.
+The public `/cubeon-bench` entry always shows the landing page, including for
+returning visitors with saved projects. Users can open `/cubeon-bench/workspace`
+directly at any time; their local projects and preferences remain available.
 
 Both surfaces use the main site's cookieless Vercel Web Analytics endpoint.
 Only page visits are counted, not project names, edits, files or local activity.
