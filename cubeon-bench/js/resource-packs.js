@@ -322,6 +322,87 @@
   function checkGeometry(size) {
     if (size > 380) throw new Error('This model has too many raised or recessed areas. Reduce or merge the affected areas.');
   }
+  async function addCrossLayerRelief(files, project, entry, id, layers, namespace, root, modelPath,
+                                     signedHeights, hasRecess, frames) {
+    var textureId = entry.textureId || id.split(':').pop();
+    var faceSlug = textureId.replace(/^block\//, '').replace(/[^a-z0-9_]+/g, '_');
+    var existing = files[modelPath] && json(files[modelPath], modelPath);
+    if (existing && (existing.parent !== 'minecraft:block/cross' && existing.parent !== 'block/cross' || existing.elements)) {
+      throw new Error('This imported crossed-plant model has custom geometry that cannot be safely extended.');
+    }
+    var modelJson = Object.assign({}, existing || {}, {
+      parent: 'minecraft:block/cross', textures: Object.assign({}, existing && existing.textures), elements: []
+    });
+    var baseTexture = textureReference(textureId, namespace);
+    if (hasRecess) {
+      var baseAlias = 'cubeon_cross_base_' + faceSlug;
+      modelJson.textures[baseAlias] = await recessTexture(files, entry, signedHeights, namespace, frames);
+      baseTexture = '#' + baseAlias;
+    }
+    modelJson.textures.cross = baseTexture;
+    modelJson.textures.particle = baseTexture;
+    function plane(angle, texture) {
+      var face = {uv: [0, 0, 16, 16], texture: texture, tintindex: 0};
+      modelJson.elements.push({from: [0, 0, 8], to: [16, 16, 8],
+        rotation: {angle: angle, axis: 'y', origin: [8, 8, 8]},
+        faces: {north: Object.assign({}, face), south: Object.assign({}, face)}});
+    }
+    plane(45, baseTexture);
+    plane(-45, baseTexture);
+
+    function prism(rect, alias, mirror) {
+      var x = rect.x, y = 16 - rect.y - rect.h, z0, z1;
+      if (mirror) {
+        z0 = 8 - rect.base - rect.depth;
+        z1 = 8 - rect.base;
+      } else if (rect.depth < 0) {
+        z0 = 8 + rect.base + rect.depth;
+        z1 = 8 + rect.base;
+      } else {
+        z0 = 8 + rect.base;
+        z1 = z0 + rect.depth;
+      }
+      var uv = [rect.x, rect.y, rect.x + rect.w, rect.y + rect.h];
+      var edge = function (u0, v0, u1, v1) { return {texture: '#' + alias, uv: [u0, v0, u1, v1]}; };
+      var faces = {
+        north: edge(...uv), south: edge(...uv),
+        west: edge(rect.x, rect.y, rect.x + 1, rect.y + rect.h),
+        east: edge(rect.x + rect.w - 1, rect.y, rect.x + rect.w, rect.y + rect.h),
+        up: edge(rect.x, rect.y, rect.x + rect.w, rect.y + 1),
+        down: edge(rect.x, rect.y + rect.h - 1, rect.x + rect.w, rect.y + rect.h)
+      };
+      [45, -45].forEach(function (angle) {
+        modelJson.elements.push({from: [x, y, z0], to: [x + rect.w, y + rect.h, z1],
+          rotation: {angle: angle, axis: 'y', origin: [8, 8, 8]}, faces: faces});
+      });
+    }
+
+    var mirrored = MT.mirroredReliefLayers(layers);
+    var prefix = 'cubeon_cross_relief_' + faceSlug + '_';
+    var folder = 'block/cubeon_relief/' + root + '/' + faceSlug;
+    for (var side of [{layers: layers, mirror: false}, {layers: mirrored, mirror: true}]) {
+      if (!side.layers.length) continue;
+      var sidePrefix = prefix + (side.mirror ? 'mirror_' : '');
+      var groups = await reliefGroups(files, project, modelJson, side.layers, namespace,
+        folder + (side.mirror ? '/mirror' : ''), sidePrefix);
+      for (var group of groups) {
+        group.rectangles.forEach(function (item) { prism(item.rect, item.alias, side.mirror); });
+        if (group.recesses) group.recesses.forEach(function (rect) { prism(rect, group.alias, false); });
+      }
+      if (!side.layers[0].frameSheet) {
+        for (var layerIndex = 0; layerIndex < side.layers.length; layerIndex++) {
+          var layer = side.layers[layerIndex], depths = MT.layerDepths(layer);
+          if (!depths.some(function (depth) { return depth < 0; })) continue;
+          var grid = MT.reliefGrid(layer.data, layer.opacity);
+          MT.reliefRectangles(grid, 1, new Float32Array(256), depths, 'negative').forEach(function (rect) {
+            prism(rect, sidePrefix + layerIndex, false);
+          });
+        }
+      }
+    }
+    checkGeometry(modelJson.elements.length);
+    files[modelPath] = encode(modelJson);
+  }
   function itemDisplay(type) {
     function transform(rotation, translation, scale) {
       return {rotation: rotation, translation: translation, scale: [scale, scale, scale]};
@@ -482,16 +563,21 @@
     var hasRecess=signedHeights.some(depth=>depth<0);
     if (entry && MT.reliefItem(entry)) return addItemLayerRelief(files, project, entry, id, variants, layers, signedHeights, signed);
     if (!entry || entry.cat !== 'block') throw new Error('Raised or recessed layers can only be exported for block textures.');
-    var model = MT.reliefModel(entry, catalog);
-    if (!model) throw new Error('Raised or recessed layers need a supported static block face texture.');
-    var surfaces = MT.blockReliefFaces(model, id, false);
+    var cross = MT.blockPreviewKind(entry) === 'cross';
+    var model = cross ? null : MT.reliefModel(entry, catalog);
+    if (!model && !cross) throw new Error('Raised or recessed layers need a supported static block face texture.');
+    var surfaces = model ? MT.blockReliefFaces(model, id, false) : [];
     var namespace = entry.namespace || 'minecraft', textureId = entry.textureId || id.split(':').pop();
-    var root = textureId.replace(/^block\//, '').replace(/_(top|side|bottom|front|back|end)$/, '');
+    var textureRoot = textureId.replace(/^block\//, '');
+    var root = cross ? textureRoot : textureRoot.replace(/_(top|side|bottom|front|back|end)$/, '');
+    var blockstateRoot = textureRoot.replace(/_(top|side|bottom|front|back|end)$/, '');
     if (!/^[a-z0-9_]+$/.test(root)) throw new Error('This block texture cannot be mapped to a Minecraft block model.');
     var modelPath = 'assets/' + namespace + '/models/block/' + root + '.json';
-    if (namespace !== 'minecraft' && !files['assets/' + namespace + '/blockstates/' + root + '.json']) {
-      throw new Error('The imported pack has no blockstate for ' + namespace + ':' + root + '.');
+    if (namespace !== 'minecraft' && !files['assets/' + namespace + '/blockstates/' + blockstateRoot + '.json']) {
+      throw new Error('The imported pack has no blockstate for ' + namespace + ':' + blockstateRoot + '.');
     }
+    if (cross) return addCrossLayerRelief(files, project, entry, id, layers, namespace, root, modelPath,
+      signedHeights, hasRecess, variants?.frames);
     var modelJson;
     if (files[modelPath]) {
       modelJson = json(files[modelPath], modelPath);

@@ -57,7 +57,8 @@
   function supportsLayerDepth(d){
     if(!d||E.p.type==='skin'||d.e.animation&&!d.layout)return false;
     var size=d.layout||{w:d.w,h:d.h};
-    return size.w>=16&&size.h>=16&&(d.e.cat==='block'||MT.reliefItem(d.e));
+    var block=d.e.cat==='block'&&(MT.reliefModel(d.e)||MT.blockPreviewKind(d.e)==='cross');
+    return size.w>=16&&size.h>=16&&(block||MT.reliefItem(d.e));
   }
 
   function loadLayers(project,id,data){
